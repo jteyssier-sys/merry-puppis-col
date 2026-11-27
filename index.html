@@ -500,7 +500,7 @@
     return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + q(ev.titulo) + "&dates=" + stampLocal(t.fecha, t.hr.inicio) + "/" + stampLocal(t.fecha, t.hr.fin) +
       "&ctz=America%2FBogota&details=" + q(ev.detalle) + "&location=" + q(ev.lugar);
   }
-  function urlOutlook(t) {
+  function urlOutlookf(t) {
     var ev = evento(t), q = encodeURIComponent;
     return "https://outlook.live.com/calendar/0/action/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&allday=false&subject=" + q(ev.titulo) +
       "&startdt=" + q(t.fecha + "T" + t.hr.inicio + ":00-05:00") + "&enddt=" + q(t.fecha + "T" + t.hr.fin + ":00-05:00") + "&location=" + q(ev.lugar) + "&body=" + q(ev.detalle);
@@ -978,5 +978,38 @@
   render();
 })();
 </script>
+
+  <script>
+  // Avisa a la página que contiene el iframe cuánto mide el contenido
+  (function () {
+    function medir() {
+      var alto = 0;
+      Array.prototype.forEach.call(document.body.children, function (el) {
+        if (el.tagName === 'SCRIPT') return;
+        var r = el.getBoundingClientRect();
+        var mb = parseFloat(getComputedStyle(el).marginBottom) || 0;
+        alto = Math.max(alto, r.bottom + window.scrollY + mb);
+      });
+      return Math.ceil(alto);
+    }
+    var ultimo = 0;
+    function enviar() {
+      var h = medir();
+      if (h && h !== ultimo) {
+        ultimo = h;
+        window.parent.postMessage({ type: 'puppis-iframe-height', height: h }, '*');
+      }
+    }
+    window.addEventListener('load', enviar);
+    window.addEventListener('resize', enviar);
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(enviar);
+      Array.prototype.forEach.call(document.body.children, function (el) { ro.observe(el); });
+    }
+    setTimeout(enviar, 1500); // por si el mapa o las fuentes cargan tarde
+  })();
+</script>
 </section>
+
+
 <!-- ======================= FIN · PATRULLA PUPPIS ======================= -->
