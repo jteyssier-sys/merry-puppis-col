@@ -1009,6 +1009,13 @@
     setTimeout(enviar, 1500); // por si el mapa o las fuentes cargan tarde
   })();
 </script>
+  <style>
+  html, body { margin: 0; height: 100%; }
+  section.ppt {
+    margin-bottom: 0 !important;
+    min-height: calc(100% - 76px); /* 100% del iframe menos el padding de arriba y abajo (46 + 30) */
+  }
+</style>
 </section>
 
 
